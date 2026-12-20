@@ -33,4 +33,14 @@ android {
     }
 }
 
+repositories {
+    maven {
+        url "${System.getenv('FLUTTER_ROOT')}/bin/cache/artifacts/engine/android/maven"
+    }
+}
+
+dependencies {
+    implementation "io.flutter:flutter_embedding_release:1.0.0"
+}
+
 apply from: "${System.getenv('FLUTTER_ROOT')}/packages/flutter_tools/gradle/flutter.gradle"

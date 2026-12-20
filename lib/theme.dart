@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// Palette « Cyclades » : ciel égéen, eau turquoise, maisons blanches.
 class AppTheme {
-  static const sunsetTop = Color(0xFFFF8A5C);
-  static const sunsetBottom = Color(0xFFFFC371);
-  static const seaTop = Color(0xFF2193B0);
-  static const seaBottom = Color(0xFF6DD5ED);
-  static const nightTop = Color(0xFF232526);
-  static const nightBottom = Color(0xFF414345);
-  static const coral = Color(0xFFFF6B6B);
-  static const sand = Color(0xFFFFF6E9);
-  static const palm = Color(0xFF2E8B57);
+  static const skyTop = Color(0xFF6FD3E7);
+  static const sea = Color(0xFF3BBFCC);
+  static const deepBlue = Color(0xFF155E8F);
+  static const santorini = Color(0xFF2D6CDF);
+  static const white = Color(0xFFFFFFFF);
+  static const foam = Color(0xFFF2FAFC);
 
   static ThemeData get light {
     final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
       colorScheme: base.colorScheme.copyWith(
-        primary: coral,
-        secondary: seaTop,
+        primary: santorini,
+        secondary: sea,
         surface: Colors.white,
       ),
       textTheme: GoogleFonts.poppinsTextTheme(base.textTheme),
@@ -48,31 +46,31 @@ class AppTheme {
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: coral,
+        backgroundColor: santorini,
         foregroundColor: Colors.white,
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         fillColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? palm : Colors.grey),
+            (s) => s.contains(WidgetState.selected) ? deepBlue : Colors.grey),
       ),
     );
   }
 }
 
-/// Dégradé "coucher de soleil sur la mer" utilisé sur tous les écrans.
-class SunsetBackground extends StatelessWidget {
+/// Dégradé « mer Égée » : turquoise en haut, bleu profond en bas.
+class AegeanBackground extends StatelessWidget {
   final Widget child;
-  const SunsetBackground({super.key, required this.child});
+  const AegeanBackground({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.sunsetTop, AppTheme.sunsetBottom, AppTheme.seaBottom],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppTheme.skyTop, AppTheme.sea, AppTheme.deepBlue],
         ),
       ),
       child: child,

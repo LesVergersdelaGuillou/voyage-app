@@ -69,7 +69,7 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SunsetBackground(
+      body: AegeanBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(

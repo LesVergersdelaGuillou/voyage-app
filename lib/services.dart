@@ -77,6 +77,35 @@ class TripService {
       _db.collection('users').doc(uid).set({'email': email});
 }
 
+/// Suggestion d'adresse normalisée (adresse complète avec code postal + commune)
+/// via Nominatim / OpenStreetMap.
+class AddressSuggestion {
+  final String label; // adresse normalisée affichée
+  final double lat;
+  final double lon;
+  AddressSuggestion(this.label, this.lat, this.lon);
+}
+
+Future<List<AddressSuggestion>> searchAddress(String query) async {
+  if (query.trim().length < 3) return [];
+  try {
+    final uri = Uri.parse(
+        'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&accept-language=fr&limit=6&q=${Uri.encodeComponent(query)}');
+    final res = await http.get(uri, headers: {'User-Agent': 'voyage-app/1.0 (usage perso)'});
+    if (res.statusCode != 200) return [];
+    final list = jsonDecode(res.body) as List<dynamic>;
+    return list
+        .map((e) => AddressSuggestion(
+              (e['display_name'] ?? '').toString(),
+              double.tryParse(e['lat']?.toString() ?? '') ?? 0,
+              double.tryParse(e['lon']?.toString() ?? '') ?? 0,
+            ))
+        .toList();
+  } catch (_) {
+    return [];
+  }
+}
+
 /// Météo via Open-Meteo (gratuit, sans clé API).
 class WeatherService {
   static const _geo = 'https://geocoding-api.open-meteo.com/v1/search';

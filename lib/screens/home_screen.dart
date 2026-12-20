@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final userId = AuthService().currentUser!.uid;
     return Scaffold(
-      body: SunsetBackground(
+      body: AegeanBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -236,14 +236,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         final tripAlerts = alertsFor(t);
                         return Card(
                           child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             leading: CircleAvatar(
-                              backgroundColor: tripAlerts.isNotEmpty ? Colors.redAccent : AppTheme.seaTop,
-                              child: Icon(tripAlerts.isNotEmpty ? Icons.warning : Icons.flight_takeoff, color: Colors.white),
+                              radius: 28,
+                              backgroundColor: tripAlerts.isNotEmpty ? Colors.redAccent : AppTheme.sea,
+                              child: Text(tripAlerts.isNotEmpty ? '🚨' : '🏝️',
+                                  style: const TextStyle(fontSize: 28)),
                             ),
-                            title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
                             subtitle: Text('📍 ${t.destination}   📅 $dates'),
                             trailing: IconButton(
-                              icon: const Icon(Icons.share, color: AppTheme.coral),
+                              icon: const Icon(Icons.share, color: AppTheme.santorini, size: 28),
                               onPressed: () => _share(context, t),
                             ),
                             onTap: () => Navigator.push(
@@ -263,8 +266,8 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createTrip(context, userId),
-        icon: const Icon(Icons.add),
-        label: const Text('Nouveau voyage'),
+        icon: const Icon(Icons.add, size: 28),
+        label: const Text('Nouveau voyage', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
       ),
     );
   }

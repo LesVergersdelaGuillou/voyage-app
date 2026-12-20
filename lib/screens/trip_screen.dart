@@ -28,7 +28,7 @@ class TripScreen extends StatelessWidget {
         return DefaultTabController(
           length: 5,
           child: Scaffold(
-            body: SunsetBackground(
+            body: AegeanBackground(
               child: SafeArea(
                 child: Column(
                   children: [

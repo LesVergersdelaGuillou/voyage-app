@@ -31,29 +31,72 @@ class _OverviewTabState extends State<OverviewTab> {
   }
 
   Future<void> _editDestination() async {
-    final dest = TextEditingController(text: widget.trip.destination);
+    final query = TextEditingController();
     final cur = TextEditingController(text: widget.trip.currency);
-    final ok = await showDialog<bool>(
+    var results = <AddressSuggestion>[];
+    var searching = false;
+    AddressSuggestion? selected;
+    await showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Destination & monnaie'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: dest, decoration: const InputDecoration(labelText: 'Lieu de destination')),
-          TextField(controller: cur, decoration: const InputDecoration(labelText: 'Devise (ex: GBP, USD, EUR)')),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('OK')),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: const Text('Destination & monnaie 🇬🇷'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(
+                controller: query,
+                decoration: const InputDecoration(
+                    labelText: 'Adresse, ville... (ex: Oia, Santorin)',
+                    suffixIcon: Icon(Icons.search)),
+                onSubmitted: (_) async {
+                  setSt(() => searching = true);
+                  results = await searchAddress(query.text);
+                  setSt(() => searching = false);
+                },
+              ),
+              if (searching) const Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())
+              else ...results.map((a) => ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.place, color: Colors.blueAccent),
+                    title: Text(a.label, style: const TextStyle(fontSize: 13)),
+                    onTap: () {
+                      selected = a;
+                      Navigator.pop(ctx);
+                    },
+                  )),
+              TextField(controller: cur, decoration: const InputDecoration(labelText: 'Devise (ex: GBP, USD, EUR)')),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+            FilledButton(
+              onPressed: () {
+                if (selected == null && query.text.trim().isNotEmpty) {
+                  selected = AddressSuggestion(query.text.trim(), 0, 0);
+                }
+                Navigator.pop(ctx);
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        ),
       ),
     );
-    if (ok == true && dest.text.trim().isNotEmpty) {
-      final geo = await WeatherService().geocode(dest.text.trim());
+    if (selected != null) {
+      String lat = selected!.lat.toString();
+      String lon = selected!.lon.toString();
+      if (selected!.lat == 0) {
+        final geo = await WeatherService().geocode(selected!.label);
+        if (geo != null) {
+          lat = geo['lat'].toString();
+          lon = geo['lon'].toString();
+        }
+      }
       widget.onSave(widget.trip.copyWith(
-        destination: dest.text.trim(),
+        destination: selected!.label,
         currency: cur.text.trim().toUpperCase().isEmpty ? 'EUR' : cur.text.trim().toUpperCase(),
-        weatherLat: geo?['lat']?.toString(),
-        weatherLon: geo?['lon']?.toString(),
+        weatherLat: lat,
+        weatherLon: lon,
       ));
     }
   }

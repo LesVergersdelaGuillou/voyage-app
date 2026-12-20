@@ -18,6 +18,7 @@ class _WeatherTabState extends State<WeatherTab> {
   double? _rate;
   String? _error;
   bool _loading = false;
+  DateTime? _updatedAt;
 
   @override
   void initState() {
@@ -31,10 +32,29 @@ class _WeatherTabState extends State<WeatherTab> {
       _error = null;
     });
     try {
-      final t = widget.trip;
+      var t = widget.trip;
+      // Géocodage automatique si la destination n'a pas encore de coordonnées.
+      if ((t.weatherLat == null || t.weatherLon == null) && t.destination.isNotEmpty) {
+        final geo = await WeatherService().geocode(t.destination);
+        if (geo != null) {
+          widget.onSave(t.copyWith(
+            weatherLat: geo['lat'].toString(),
+            weatherLon: geo['lon'].toString(),
+          ));
+          t = widget.trip.copyWith(
+            weatherLat: geo['lat'].toString(),
+            weatherLon: geo['lon'].toString(),
+          );
+        }
+      }
       if (t.weatherLat != null && t.weatherLon != null && t.startDate != null && t.endDate != null) {
+        // Prévisions sur TOUTE la durée du séjour (API limitée à 16 jours glissants).
+        final end = t.endDate!.isAfter(t.startDate!.add(const Duration(days: 15)))
+            ? t.startDate!.add(const Duration(days: 15))
+            : t.endDate!;
         _forecast = await WeatherService().forecast(
-          double.parse(t.weatherLat!), double.parse(t.weatherLon!), t.startDate!, t.endDate!);
+          double.parse(t.weatherLat!), double.parse(t.weatherLon!), t.startDate!, end);
+        _updatedAt = DateTime.now();
       } else {
         _error = 'Définissez d\'abord la destination et les dates dans l\'onglet Prépa ☝️';
       }
@@ -85,6 +105,9 @@ class _WeatherTabState extends State<WeatherTab> {
                 Expanded(child: Text('🌤️ Météo à ${t.destination}', style: Theme.of(context).textTheme.titleMedium)),
                 IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
               ]),
+              if (_updatedAt != null)
+                Text('Prévisions du séjour • mises à jour le ${DateFormat('dd/MM/yyyy à HH:mm').format(_updatedAt!)} — rafraîchies à chaque ouverture et affinées à l\'approche du départ',
+                    style: const TextStyle(fontSize: 11, color: Colors.black54)),
               if (_loading)
                 const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
               else if (_error != null)

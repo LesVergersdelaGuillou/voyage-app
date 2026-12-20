@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../models.dart';
-import '../../services.dart';
 
 class BudgetTab extends StatelessWidget {
   final Trip trip;

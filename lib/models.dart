@@ -625,10 +625,7 @@ class BalanceResult {
   final Map<String, double> paid;
   final Map<String, double> share;
   final Map<String, double> balance;
-
-  BalanceResult(this.paid, this.share, this.balance);
-
-  double totalExpenses;
+  final double totalExpenses;
 
   BalanceResult._(this.paid, this.share, this.balance, this.totalExpenses);
 }

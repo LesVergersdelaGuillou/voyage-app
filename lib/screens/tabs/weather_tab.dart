@@ -88,16 +88,18 @@ class _WeatherTabState extends State<WeatherTab> {
               if (_loading) const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
               if (_error != null) Text(_error!, style: const TextStyle(color: Colors.redAccent))
               else if (_forecast != null)
-                ..._forecast!.map((d) {
-                  final date = DateTime.parse(d['date'] as String);
-                  return ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.wb_sunny, color: Colors.orange),
-                    title: Text(DateFormat('EEE dd/MM', 'fr').format(date)),
-                    subtitle: Text(WeatherService.weatherLabel(d['code'] as int)),
-                    trailing: Text('${(d['tMin'] as double).toStringAsFixed(0)}° / ${(d['tMax'] as double).toStringAsFixed(0)}° • 🌧️ ${(d['rain'] as double).toStringAsFixed(0)}%'),
-                  );
-                }),
+                ...[
+                  ..._forecast!.map((d) {
+                    final date = DateTime.parse(d['date'] as String);
+                    return ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.wb_sunny, color: Colors.orange),
+                      title: Text(DateFormat('EEE dd/MM', 'fr').format(date)),
+                      subtitle: Text(WeatherService.weatherLabel(d['code'] as int)),
+                      trailing: Text('${(d['tMin'] as double).toStringAsFixed(0)}° / ${(d['tMax'] as double).toStringAsFixed(0)}° • 🌧️ ${(d['rain'] as double).toStringAsFixed(0)}%'),
+                    );
+                  }),
+                ],
               if (_forecast != null && _forecast!.isNotEmpty) ...[
                 const Divider(),
                 Text('👕 Conseil vêtements : ${_clothingAdvice(

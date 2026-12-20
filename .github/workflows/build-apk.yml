@@ -20,6 +20,7 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: flutter precache --android
+      - run: ls $FLUTTER_ROOT/bin/cache/artifacts/engine/android/maven/io/flutter/ 2>/dev/null || echo NO_ENGINE_MAVEN; ls $FLUTTER_ROOT/packages/flutter_tools/gradle/ 2>/dev/null || echo NO_FLUTTER_TOOLS_GRADLE
       - name: Configurer google-services.json
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}

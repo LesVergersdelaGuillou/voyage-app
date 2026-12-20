@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services.dart';
@@ -32,7 +33,34 @@ class _AuthScreenState extends State<AuthScreen> {
             .registerUserProfile(cred.user!.uid, _email.text.trim());
       }
     } catch (e) {
-      setState(() => _error = 'Identifiants invalides ou compte inexistant.');
+      String msg = 'Erreur inconnue';
+      if (e is FirebaseAuthException) {
+        switch (e.code) {
+          case 'email-already-in-use':
+            msg = 'Ce compte existe déjà : connectez-vous.';
+            break;
+          case 'invalid-email':
+            msg = 'Adresse email invalide.';
+            break;
+          case 'weak-password':
+            msg = 'Mot de passe trop faible (6 caractères min).';
+            break;
+          case 'invalid-credential':
+          case 'wrong-password':
+          case 'user-not-found':
+            msg = 'Email ou mot de passe incorrect.';
+            break;
+          case 'network-request-failed':
+            msg = 'Pas de connexion internet.';
+            break;
+          case 'operation-not-allowed':
+            msg = 'Connexion email/mot de passe non activée dans Firebase.';
+            break;
+          default:
+            msg = 'Erreur (${e.code}) : ${e.message ?? ''}';
+        }
+      }
+      setState(() => _error = msg);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

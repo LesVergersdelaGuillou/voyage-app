@@ -85,8 +85,10 @@ class _WeatherTabState extends State<WeatherTab> {
                 Expanded(child: Text('🌤️ Météo à ${t.destination}', style: Theme.of(context).textTheme.titleMedium)),
                 IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
               ]),
-              if (_loading) const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
-              if (_error != null) Text(_error!, style: const TextStyle(color: Colors.redAccent))
+              if (_loading)
+                const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
+              else if (_error != null)
+                Text(_error!, style: const TextStyle(color: Colors.redAccent))
               else if (_forecast != null)
                 ...[
                   ..._forecast!.map((d) {
